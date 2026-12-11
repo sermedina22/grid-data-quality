@@ -71,12 +71,12 @@ def cell(code, date, hour):
     return (gen.Values_code == code) & (gen.Date == date), f"Values_Hour{hour:02d}"
 
 
-# 1) missing values (comms loss)
-for code, date, h in [("HID01", "2026-01-15", 3), ("HID01", "2026-01-15", 4), ("SOL01", "2026-02-10", 12)]:
+# 1) missing values in daylight on a solar farm (comms loss)
+for code, date, h in [("SOL01", "2026-01-15", 11), ("SOL01", "2026-01-15", 12), ("SOL02", "2026-02-10", 13)]:
     m, c = cell(code, date, h); gen.loc[m, c] = np.nan; log("missing_value", code, date, h)
 # 2) a whole missing day for one plant
-gen = gen[~((gen.Values_code == "TER02") & (gen.Date == "2026-02-20"))]
-log("missing_day", "TER02", "2026-02-20")
+gen = gen[~((gen.Values_code == "EOL01") & (gen.Date == "2026-02-20"))]
+log("missing_day", "EOL01", "2026-02-20")
 # 3) duplicated plant-day row
 dup = gen[(gen.Values_code == "HID03") & (gen.Date == "2026-03-05")]
 gen = pd.concat([gen, dup]); log("duplicate_row", "HID03", "2026-03-05")

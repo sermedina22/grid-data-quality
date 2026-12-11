@@ -1,8 +1,8 @@
 defect,code,date,hour,note
-missing_value,HID01,2026-01-15,3.0,
-missing_value,HID01,2026-01-15,4.0,
-missing_value,SOL01,2026-02-10,12.0,
-missing_day,TER02,2026-02-20,,
+missing_value,SOL01,2026-01-15,11.0,
+missing_value,SOL01,2026-01-15,12.0,
+missing_value,SOL02,2026-02-10,13.0,
+missing_day,EOL01,2026-02-20,,
 duplicate_row,HID03,2026-03-05,,
 negative_value,EOL01,2026-01-22,7.0,
 over_capacity,HID02,2026-02-02,19.0,

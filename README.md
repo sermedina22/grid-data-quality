@@ -11,14 +11,14 @@ Automated data quality checks for hourly power-plant generation data, in the for
 
 | # | Check | Dimension | Real-world cause |
 |---|-------|-----------|------------------|
-| c01 | Missing hourly values | Completeness | RTU offline, comms loss |
-| c02 | Missing plant-days | Completeness | Failed file load |
+| c01 | Solar farm blank in full daylight (10:00-15:00) | Completeness | RTU offline, comms loss |
+| c02 | Solar/wind plant missing a whole day | Completeness | Outage or failed file load |
 | c03 | Duplicate plant-hours | Uniqueness | File re-sent / loaded twice |
 | c04 | Near-duplicate plant codes in master | Uniqueness | Case / whitespace typos in catalogue |
 | c05 | Negative generation | Validity | Sign error, auxiliary load netted in |
 | c06 | Above nameplate capacity | Validity | Unit error (kWh vs MWh) |
 | c07 | Solar output at night | Validity | Timestamp shift / wrong plant mapping |
-| c08 | Plant master missing capacity | Completeness | Incomplete catalogue record |
+| c08 | Generating plant missing capacity in master | Completeness | Incomplete catalogue record |
 | c09 | Generation for unknown plant | Consistency | Master data not updated |
 | c10 | Frozen sensor (6+ identical hours) | Accuracy | Stuck SCADA point / last-value hold |
 
@@ -64,9 +64,29 @@ The `.pbix` file and screenshots go in [`dashboard/`](dashboard).
 
 _Screenshots coming._
 
-## Findings on real data
+## Findings on real data (Jan–Mar 2025)
 
-_Coming after the first run on XM data: what was found, how much, and what I'd recommend to the data owner._
+372 plants, 90 days, 673,560 plant-hours from XM. The core data is clean: **no duplicates, no negative
+values, no solar output at night.** The problems sit in the plant master data and in small plants.
+
+| Check | Failed | Pass rate | What it means |
+|---|---:|---:|---|
+| Over capacity | 10,611 hours, 40 plants | 97.5% | All small plants (< 20 MW). Rio Grande (0.3 MW) runs at 124% of its listed capacity in 2,056 of 2,160 hours, and Termoyopal 1 (8 MW) peaks at 18.5 MWh. The capacity in the master is out of date, not the meter. |
+| Generating plant with no capacity | 65 of 366 | 82.2% | 59 are small solar farms, probably too new to be in the capacity dataset. Capacity checks cannot run for them. |
+| Frozen values | 269 plant-days | 98.8% | Remedios (0.75 MW) reports the identical value for all 24 hours on all 90 days: an estimate, not a meter reading. |
+| Solar blank in daylight | 2,069 hours | 96.9% | Concentrated in a handful of small solar farms. Likely outages or lost telemetry. |
+| Solar/wind missing whole day | 267 days, 42 plants | 97.7% | Same pattern at day level. |
+| Generation from unknown plant | 6 codes | 98.4% | Codes in the generation feed that are not in the plant list. |
+
+**What I learned about the source data** (and had to design around):
+- XM never sends a zero. An hour with no generation is **blank** (0 zeros in 490k readings; solar is blank
+  99.9% of the time at night), and a day with no generation has **no row at all**. So a blank is only an
+  error where the plant should be producing: solar in daylight, or a solar/wind plant missing a whole day.
+- XM's resource list has 2,526 entries, but only 372 generated in the period. Master-data checks are
+  scoped to plants that actually generate.
+
+**Recommendation to the data owner:** refresh nameplate capacity for the 40 small plants and add the 65
+missing ones. That single master-data fix clears the two biggest issue groups (over 10,000 flagged hours).
 
 ## Data source
 
