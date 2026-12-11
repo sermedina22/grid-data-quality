@@ -12,8 +12,8 @@ Metrics used (XM public API, https://www.xm.com.co):
 
 ASSUMPTIONS TO VERIFY ON FIRST RUN (marked TODO):
   - XM reports Gene in kWh; we convert to MWh so it matches capacity in MW.
-  - Column names of ListadoRecursos (Values_Code, Values_Name, Values_EnerSource) - script prints
-    the real columns so you can fix the RENAME map if XM changed them.
+  - Column names confirmed on 2026-12-11: Gene -> Values_code, ListadoRecursos -> Values_Code /
+    Values_Name / Values_EnerSource, CapEfecNeta -> Code / Value.
 """
 import argparse
 import datetime as dt
@@ -25,7 +25,7 @@ from pydataxm.pydataxm import ReadDB
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
 
-# TODO verify against the printed columns on first run
+# confirmed against XM's real columns on 2026-12-11
 PLANT_RENAME = {"Values_Code": "code", "Values_Name": "name", "Values_EnerSource": "source"}
 
 
@@ -46,9 +46,25 @@ def main(start: dt.date, end: dt.date) -> None:
 
     cap = api.request_data("CapEfecNeta", "Recurso", end - dt.timedelta(days=6), end)
     print("CapEfecNeta columns:", list(cap.columns))
-    cap = (cap.sort_values("Date").groupby("Values_code", as_index=False).last()
-              .rename(columns={"Values_code": "code", "Value": "capacity_mw"}))
+    cap = (cap.sort_values("Date").groupby("Code", as_index=False).last()   # CapEfecNeta uses "Code"
+              .rename(columns={"Code": "code", "Value": "capacity_mw"}))
+    cap["capacity_mw"] = pd.to_numeric(cap["capacity_mw"], errors="coerce")
+    if cap["capacity_mw"].max() > 50_000:  # largest Colombian plant is ~2,400 MW, so this must be kW
+        print("CapEfecNeta looks like kW -> converting to MW")
+        cap["capacity_mw"] = cap["capacity_mw"] / 1000
+
+    # the plant list can repeat per date: keep the latest record of each plant
+    plants = plants.sort_values("Date").drop_duplicates("code", keep="last")
     plants = plants.merge(cap[["code", "capacity_mw"]], on="code", how="left")
+
+    # sanity check on units: print the 5 biggest plants with max hourly MWh vs capacity MW
+    top = (gen.melt(id_vars=["Values_code"], value_vars=hour_cols)
+              .groupby("Values_code")["value"].max().rename("max_hourly_mwh").reset_index()
+              .rename(columns={"Values_code": "code"})
+              .merge(plants[["code", "name", "capacity_mw"]], on="code", how="left")
+              .sort_values("max_hourly_mwh", ascending=False).head(5))
+    print("Unit check (max hourly MWh should be close to, and below, capacity MW):")
+    print(top.to_string(index=False))
     plants[["code", "name", "source", "capacity_mw"]].to_csv(RAW / "plants_xm.csv", index=False)
     print(f"saved {len(gen)} plant-days and {len(plants)} plants to {RAW}")
 
