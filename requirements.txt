@@ -1,0 +1,4 @@
+duckdb>=1.1
+pandas>=2.2
+pytest>=8
+pydataxm>=0.3   # only needed for src/fetch_xm.py (real XM data)

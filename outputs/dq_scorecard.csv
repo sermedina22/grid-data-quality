@@ -1,0 +1,11 @@
+check,dimension,description,population,failed,pass_rate
+c01_missing_values,completeness,"Hourly reading is empty (comms loss, RTU offline, failed load)",21624,3,0.999861
+c02_missing_days,completeness,A plant has no data at all for a day inside the reporting period,900,1,0.998889
+c03_duplicate_rows,uniqueness,The same plant-hour appears more than once (double load / re-sent file),21624,24,0.99889
+c04_master_duplicates,uniqueness,Plant master has near-duplicate codes (case / whitespace variants),11,1,0.909091
+c05_negative_values,validity,Generation below zero (sign error or net auxiliary consumption mixed in),21621,1,0.999954
+c06_over_capacity,validity,Hourly energy above nameplate capacity (+5% tolerance) - usually a unit error (kWh vs MWh),19437,1,0.999949
+c07_solar_at_night,validity,Solar plant reports output at night (hours 1-5 and 20-24) - timestamp shift or wrong plant,1800,1,0.999444
+c08_master_missing_capacity,completeness,"Plant master record has no capacity, so capacity checks cannot run for it",10,1,0.9
+c09_orphan_plants,consistency,Generation reported for a plant code that does not exist in the master list,11,1,0.909091
+c10_stuck_values,accuracy,"Frozen sensor - same non-zero value for 6+ consecutive hours (hydro, solar, wind only; thermal baseload is legitimately flat)",630,1,0.998413

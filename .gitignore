@@ -1,0 +1,3 @@
+data/raw/*_xm.csv
+__pycache__/
+.pytest_cache/

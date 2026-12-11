@@ -1,0 +1,13 @@
+defect,code,date,hour,note
+missing_value,HID01,2026-01-15,3.0,
+missing_value,HID01,2026-01-15,4.0,
+missing_value,SOL01,2026-02-10,12.0,
+missing_day,TER02,2026-02-20,,
+duplicate_row,HID03,2026-03-05,,
+negative_value,EOL01,2026-01-22,7.0,
+over_capacity,HID02,2026-02-02,19.0,
+solar_at_night,SOL02,2026-03-12,2.0,
+stuck_value,HID04,2026-01-28,8.0,hours 8-17 frozen at 13.37
+orphan_plant,HID99,2026-03-01,,
+master_near_duplicate,HID02 ,,,trailing space + different case
+master_missing_capacity,COG01,,,

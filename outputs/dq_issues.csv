@@ -1,0 +1,36 @@
+check,code,date,hour,detail
+c01_missing_values,HID01,2026-01-15,3,mwh is NULL
+c01_missing_values,HID01,2026-01-15,4,mwh is NULL
+c01_missing_values,SOL01,2026-02-10,12,mwh is NULL
+c02_missing_days,TER02,2026-02-20,,no rows for this plant-day
+c03_duplicate_rows,HID03,2026-03-05,1,appears 2 times
+c03_duplicate_rows,HID03,2026-03-05,2,appears 2 times
+c03_duplicate_rows,HID03,2026-03-05,3,appears 2 times
+c03_duplicate_rows,HID03,2026-03-05,4,appears 2 times
+c03_duplicate_rows,HID03,2026-03-05,5,appears 2 times
+c03_duplicate_rows,HID03,2026-03-05,6,appears 2 times
+c03_duplicate_rows,HID03,2026-03-05,7,appears 2 times
+c03_duplicate_rows,HID03,2026-03-05,8,appears 2 times
+c03_duplicate_rows,HID03,2026-03-05,9,appears 2 times
+c03_duplicate_rows,HID03,2026-03-05,10,appears 2 times
+c03_duplicate_rows,HID03,2026-03-05,11,appears 2 times
+c03_duplicate_rows,HID03,2026-03-05,12,appears 2 times
+c03_duplicate_rows,HID03,2026-03-05,13,appears 2 times
+c03_duplicate_rows,HID03,2026-03-05,14,appears 2 times
+c03_duplicate_rows,HID03,2026-03-05,15,appears 2 times
+c03_duplicate_rows,HID03,2026-03-05,16,appears 2 times
+c03_duplicate_rows,HID03,2026-03-05,17,appears 2 times
+c03_duplicate_rows,HID03,2026-03-05,18,appears 2 times
+c03_duplicate_rows,HID03,2026-03-05,19,appears 2 times
+c03_duplicate_rows,HID03,2026-03-05,20,appears 2 times
+c03_duplicate_rows,HID03,2026-03-05,21,appears 2 times
+c03_duplicate_rows,HID03,2026-03-05,22,appears 2 times
+c03_duplicate_rows,HID03,2026-03-05,23,appears 2 times
+c03_duplicate_rows,HID03,2026-03-05,24,appears 2 times
+c04_master_duplicates,HID02,,,"variants: ""HID02"", ""HID02 """
+c05_negative_values,EOL01,2026-01-22,7,mwh = -5.0
+c06_over_capacity,HID02,2026-02-02,19,mwh = 660000.0 vs capacity 660.0 MW
+c07_solar_at_night,SOL02,2026-03-12,2,night output 18.0 MWh
+c08_master_missing_capacity,COG01,,,capacity_mw is NULL
+c09_orphan_plants,HID99,2026-03-01,,24 rows with no master record
+c10_stuck_values,HID04,2026-01-28,8,value 13.37 repeated hours 8-17
