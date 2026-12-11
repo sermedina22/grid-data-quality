@@ -55,6 +55,7 @@ sql/checks/*.sql     one check per file, with dimension/description headers
 tests/               proves each check catches its defect
 outputs/             Power BI-ready CSVs
 docs/powerbi_spec.md dashboard model, DAX measures and page layout
+docs/powerbi_guide.md step-by-step build guide
 ```
 
 ## Dashboard
