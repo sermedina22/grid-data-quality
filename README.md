@@ -72,29 +72,46 @@ build guide in [`docs/powerbi_guide.md`](docs/powerbi_guide.md)).
 **Plant drill-down:** generation against nameplate capacity for one plant (here Rio Grande, 0.3 MW)
 ![Plant drill-down](dashboard/plant.png)
 
-## Findings on real data (Jan–Mar 2025)
+## Findings on real data (Sep–Nov 2026, latest run)
 
-372 plants, 90 days, 673,560 plant-hours from XM. The core data is clean: **no duplicates, no negative
-values, no solar output at night.** The problems sit in the plant master data and in small plants.
+630 generating plants, 91 days, 1.2 million plant-hours from XM. Overall pass rate **99.4%**: still no duplicates
+and no negative values. As in the first run, the problems are in the **plant master data** and the **small plants**,
+and Colombia's fast growth in small solar has made the master-data gap bigger.
 
-| Check | Failed | Pass rate | What it means |
-|---|---:|---:|---|
-| Over capacity | 10,611 hours, 40 plants | 97.5% | All small plants (< 20 MW). Rio Grande (0.3 MW) runs at 124% of its listed capacity in 2,056 of 2,160 hours, and Termoyopal 1 (8 MW) peaks at 18.5 MWh. The capacity in the master is out of date, not the meter. |
-| Generating plant with no capacity | 65 of 366 | 82.2% | 59 are small solar farms, probably too new to be in the capacity dataset. Capacity checks cannot run for them. |
-| Frozen values | 269 plant-days | 98.8% | Remedios (0.75 MW) reports the identical value for all 24 hours on all 90 days: an estimate, not a meter reading. |
-| Solar blank in daylight | 2,069 hours | 96.9% | Concentrated in a handful of small solar farms. Likely outages or lost telemetry. |
-| Solar/wind missing whole day | 267 days, 42 plants | 97.7% | Same pattern at day level. |
-| Generation from unknown plant | 6 codes | 98.4% | Codes in the generation feed that are not in the plant list. |
+| Check | Failed | What it means |
+|---|---:|---|
+| Over capacity | 8,338 h, 85 plants | Rio Grande (0.3 MW) still reports ~0.38 MWh in 2,144 of 2,184 hours: its listed capacity was **never corrected** since the 2025 run. Sugar-mill cogenerators (Ingenio Carmelita, Mayagüez 1) show the same pattern. |
+| Generating plant with no capacity | 140 of 630 | Up from 65 in 2025; 133 are small solar farms. The master is not keeping up with new connections. |
+| Solar blank in daylight | 8,112 h, 352 plants | 4.2% of daylight hours (3.1% in 2025). Spread across many small self-generators (AUTOG) and distributed solar (GD). |
+| **Solar output at night (new)** | 397 h, 7 plants | La Martina reports output at 20:00–21:00 and 05:00 on 86 of 91 days: a **one-hour timestamp shift**. Chenche Purificación (9.9 MW) produces until midnight, so it is probably **not solar** at all: a wrong source label in the master. |
+| Solar/wind missing whole day | 1,370 days, 164 plants | Outages or missing files at day level. |
+| Frozen values | 214 plant-days | Remedios (0.6 MW) again reports one identical value for all 24 hours of all 91 days: an estimate, not a meter reading. |
+| Generation from unknown plant | 0 | Fixed since 2025 (6 codes then). |
+
+### What changed since the first run (Jan–Mar 2025)
+
+| | Jan–Mar 2025 | Sep–Nov 2026 |
+|---|---:|---:|
+| Plants generating | 372 | 630 |
+| Over-capacity hours | 10,611 | 8,338 |
+| Generating plants without capacity | 65 | 140 |
+| Solar blank in daylight | 3.1% | 4.2% |
+| Solar output at night | 0 | 397 h |
+| Unknown plant codes | 6 | 0 |
 
 **What I learned about the source data** (and had to design around):
-- XM never sends a zero. An hour with no generation is **blank** (0 zeros in 490k readings; solar is blank
-  99.9% of the time at night), and a day with no generation has **no row at all**. So a blank is only an
-  error where the plant should be producing: solar in daylight, or a solar/wind plant missing a whole day.
-- XM's resource list has 2,526 entries, but only 372 generated in the period. Master-data checks are
+- XM never sends a zero. An hour with no generation is **blank**, and a day with no generation has **no row at all**.
+  So a blank is only an error where the plant should be producing: solar in daylight, or a solar/wind plant
+  missing a whole day.
+- XM's resource list has 2,526 entries, but only a few hundred generate in any period. Master-data checks are
   scoped to plants that actually generate.
 
-**Recommendation to the data owner:** refresh nameplate capacity for the 40 small plants and add the 65
-missing ones. That single master-data fix clears the two biggest issue groups (over 10,000 flagged hours).
+**Recommendation to the data owner:** refresh nameplate capacity for the small plants that exceed it, add capacity
+for the 140 plants without one, fix La Martina's timestamps and Chenche Purificación's source label. These are
+master-data fixes, not metering fixes, and they would clear most of the flagged issues.
+
+**Re-run it on any period:** `python src/fetch_xm.py --start YYYY-MM-DD --end YYYY-MM-DD`, then `run_checks.py`
+and Refresh in Power BI.
 
 ## Data source
 
