@@ -51,6 +51,10 @@ Without this fix Power BI reads `1240.0` as `12400` and every number is wrong.
 | Generation | mwh | Decimal Number |
 | Plants | capacity_mw | Decimal Number |
 
+⚠️ Power Query adds an automatic **"Changed Type"** step that may set `capacity_mw` / `mwh` to **Whole Number**
+(it looks only at the first rows). That silently rounds every small plant to 0. Click that step in Applied Steps
+and set those columns to Decimal Number there (**Replace current**). Check: BIOENERGY (2SXQ) must show 19.9, not 20.
+
 If **Date** gives errors, use **Change Type → Using Locale… → Date, English (United States)**.
 
 Add a friendly check name to `Scorecard` (you'll use it on every chart):
