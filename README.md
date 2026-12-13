@@ -60,10 +60,17 @@ docs/powerbi_guide.md step-by-step build guide
 
 ## Dashboard
 
-Built in Power BI Desktop from the CSVs in `outputs/` (spec: [`docs/powerbi_spec.md`](docs/powerbi_spec.md)).
-The `.pbix` file and screenshots go in [`dashboard/`](dashboard).
+Power BI report built on the CSVs in `outputs/` ([`dashboard/grid_data_quality.pbix`](dashboard/grid_data_quality.pbix),
+build guide in [`docs/powerbi_guide.md`](docs/powerbi_guide.md)).
 
-_Screenshots coming._
+**Overview:** pass rate, issues and failing checks at a glance
+![Overview](dashboard/overview.png)
+
+**Issues over time:** daily issues by quality dimension, worst plants, issue list
+![Issues over time](dashboard/issues.png)
+
+**Plant drill-down:** generation against nameplate capacity for one plant (here Rio Grande, 0.3 MW)
+![Plant drill-down](dashboard/plant.png)
 
 ## Findings on real data (Jan–Mar 2025)
 
