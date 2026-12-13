@@ -24,16 +24,17 @@ winget install --id Microsoft.PowerBI -e
    **Home → New Source → Text/CSV**.
 5. Rename the queries (double-click the name on the left): `Scorecard`, `Issues`, `Generation`, `Plants`.
 
-### ⚠️ The decimal trap (important on a Spanish-language Windows)
+### ⚠️ The decimal trap (do this BEFORE loading, on a Spanish-language Windows)
 
-Colombian Windows uses a **comma** for decimals, but the CSVs use a **dot** (`1241.97`).
-If Power BI reads `1241.97` as `124197`, every number is wrong. Fix it for each decimal column:
+Colombian Windows uses a **comma** for decimals, but the CSVs use a **dot** (`1240.0`).
+Without this fix Power BI reads `1240.0` as `12400` and every number is wrong.
 
-- Right-click the column header → **Change Type → Using Locale…** → Data type **Decimal Number**,
-  Locale **English (United States)** → OK.
+1. **File → Options and settings → Options → CURRENT FILE → Regional Settings.**
+2. **Locale for import: English (United States)** → OK.
+3. If you already loaded the files: Power Query → **Home → Refresh Preview → Refresh All**.
 
-Do it for: `Generation[mwh]`, `Plants[capacity_mw]`, `Scorecard[pass_rate]`.
-**Check:** in `Plants`, filter to code `SNCR` (San Carlos): capacity must show **1240**, not 1,240,000.
+**Check:** in `Plants`, click the ▾ on `code` → **Text Filters → Equals → SNCR** (San Carlos).
+`capacity_mw` must show **1240**, not 12400. Then delete that "Filtered Rows" step (Applied Steps, right side).
 
 ---
 
@@ -42,13 +43,13 @@ Do it for: `Generation[mwh]`, `Plants[capacity_mw]`, `Scorecard[pass_rate]`.
 | Table | Column | Set type to |
 |---|---|---|
 | Scorecard | population, failed | Whole Number |
-| Scorecard | pass_rate | Decimal (with locale, above) |
+| Scorecard | pass_rate | Decimal Number |
 | Issues | date | Date |
 | Issues | hour | Whole Number |
 | Generation | date | Date |
 | Generation | hour | Whole Number |
-| Generation | mwh | Decimal (with locale) |
-| Plants | capacity_mw | Decimal (with locale) |
+| Generation | mwh | Decimal Number |
+| Plants | capacity_mw | Decimal Number |
 
 If **Date** gives errors, use **Change Type → Using Locale… → Date, English (United States)**.
 
@@ -211,7 +212,7 @@ Pick these to try it: **RIO GRANDE** (over capacity), **REMEDIOS** (flat, frozen
 
 | Problem | Fix |
 |---|---|
-| Numbers 1000× too big | Decimal trap, Step 1: change type **using locale English (United States)** |
+| Numbers 10× or 1000× too big | Decimal trap, Step 1: Regional Settings → Locale for import **English (United States)**, then Refresh All |
 | Date column shows errors | Change Type → Using Locale → Date, English (United States) |
 | Charts show the same number for every bar | A relationship is missing or points the wrong way (Step 4) |
 | `Calendar` formula error | Check `Generation[date]` is type Date (Step 2) |
