@@ -184,7 +184,7 @@ Pick these to try it: **RIO GRANDE** (over capacity), **REMEDIOS** (flat, frozen
 
 ## Step 9 — Make it look professional (15 min)
 
-- **View → Themes**: pick a plain one (e.g. "Classic" or "Executive").
+- **View → Themes → Browse for themes** → pick `dashboard\grid_dq_theme.json` from the repo (blue for data, red for problems, grey background, cards with rounded borders).
 - One accent color for problems (red/orange), grey for everything else. Avoid rainbow legends.
 - Chart titles as questions (Format → General → Title): "Which checks fail most?", "When did problems start?".
 - Align visuals: select several → **Format → Align**.
